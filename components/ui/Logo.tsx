@@ -12,7 +12,10 @@ export const Logo = ({ compact = false }: { compact?: boolean }) => (
   <div className="flex items-center gap-3">
     <LogoMark className="h-9 w-9 shrink-0 drop-shadow-sm" />
     <div className="leading-none">
-      <div className="text-[15px] font-semibold tracking-[0.34em] text-charcoal">BOOKSCAPE</div>
+      <div className={`flex whitespace-nowrap text-charcoal ${compact ? "flex-col gap-1" : "items-baseline gap-2"}`}>
+        <span className={`font-display italic leading-none ${compact ? "text-[13px]" : "text-[16px]"}`}>Shamim&rsquo;s</span>
+        <span className={`font-semibold ${compact ? "text-[11px] tracking-[0.24em]" : "text-[14px] tracking-[0.3em]"}`}>BOOKSCAPE</span>
+      </div>
       {!compact ? (
         <div className="mt-1.5 font-display text-[11px] italic tracking-wide text-charcoal/55">
           Experience the World of Books.

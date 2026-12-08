@@ -7,10 +7,10 @@ import "@fontsource/playfair-display/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BOOKSCAPE — Experience the World of Books",
+  title: "Shamim’s BookScape — Experience the World of Books",
   description:
     "An immersive 3D digital library. Walk up to the book wall, pull a book from the shelf and explore an architectural library, all in your browser.",
-  applicationName: "BOOKSCAPE",
+  applicationName: "Shamim’s BookScape",
   icons: { icon: "/brand/favicon.svg" },
 };
 

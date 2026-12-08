@@ -36,7 +36,7 @@ const Preloader = () => {
       store.setLoadProgress(total ? loaded / total : 1);
     };
     loadingManager.onLoad = finish;
-    loadingManager.onError = (url) => console.warn(`[Bookscape] failed to load ${url}`);
+    loadingManager.onError = (url) => console.warn(`[Shamim's BookScape] failed to load ${url}`);
     preloadBookTextures(books);
     // Safety net: never hold the visitor on the loading screen.
     const timeout = window.setTimeout(finish, 12000);

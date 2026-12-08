@@ -43,7 +43,8 @@ export const LoadingScreen = () => {
           ))}
         </div>
         <div className="mt-2 h-[3px] w-[86px] rounded-full bg-charcoal" aria-hidden="true" />
-        <div className="mt-8 text-[17px] font-semibold tracking-[0.5em] text-charcoal">BOOKSCAPE</div>
+        <div className="mt-8 font-display text-[22px] italic leading-none text-charcoal">Shamim&rsquo;s</div>
+        <div className="mt-2 text-[17px] font-semibold tracking-[0.5em] text-charcoal">BOOKSCAPE</div>
         <div className="mt-2 font-display text-[13px] italic text-charcoal/55">Experience the World of Books.</div>
         <div className="mt-10 h-px w-[220px] overflow-hidden bg-charcoal/10">
           <div className="h-full bg-charcoal transition-[width] duration-300 ease-out" style={{ width: `${Math.max(4, percent)}%` }} />

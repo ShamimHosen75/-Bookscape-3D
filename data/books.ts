@@ -2,7 +2,7 @@ import type { Book, CategoryId, CoverStyle } from "../types/book";
 import { categories } from "./categories.ts";
 
 /**
- * BOOKSCAPE static catalogue.
+ * Shamim's BookScape static catalogue.
  *
  * Every title, author and description below is original sample content for the
  * demo library. Cover, spine and back-cover artwork lives in /public/books and

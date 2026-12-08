@@ -1,5 +1,5 @@
 /**
- * BOOKSCAPE asset generator.
+ * Shamim's BookScape asset generator.
  *
  * Renders original cover, spine and back-cover artwork for every book in
  * data/books.ts into /public/books as compressed JPEGs, so the site never
@@ -242,7 +242,7 @@ const coverHtml = (book, palette) => {
       <div style="font:600 13px InterV;letter-spacing:4px;text-transform:uppercase;opacity:.75;margin-bottom:22px">${escapeHtml(book.author)}</div>
       <div style="font-family:'${t.family}';font-weight:${t.weight};font-style:${t.italic ? "italic" : "normal"};font-size:${t.size}px;line-height:1.04;letter-spacing:${t.tracking ?? 0}px;text-transform:${t.case}">${escapeHtml(book.title)}</div>
     </div>
-    <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font:600 10px InterV;letter-spacing:5px;color:${luminance(palette[0]) < 0.4 || book.coverStyle === "playful" || book.coverStyle === "portrait" ? palette[3] : accent};opacity:.8">BOOKSCAPE EDITIONS</div>
+    <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font:600 10px InterV;letter-spacing:5px;color:${luminance(palette[0]) < 0.4 || book.coverStyle === "playful" || book.coverStyle === "portrait" ? palette[3] : accent};opacity:.8">SHAMIM&rsquo;S BOOKSCAPE</div>
     <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(255,255,255,.12) 6px,rgba(0,0,0,0) 18px)"></div>
   </div>`;
 };
@@ -276,10 +276,10 @@ const backHtml = (book, palette) => {
       <div style="font:600 12px InterV;letter-spacing:4px;text-transform:uppercase;color:${accent};margin-bottom:18px">${escapeHtml(book.category.replace("-", " "))}</div>
       <div style="font:italic 400 30px/1.35 Playfair;margin-bottom:28px">“${escapeHtml(book.description)}”</div>
       <div style="width:48px;height:2px;background:${accent};margin-bottom:22px"></div>
-      <div style="font:400 15px/1.7 InterV;opacity:.82">${escapeHtml(book.author)} writes with rare warmth and precision. A ${book.pages}-page edition from the BOOKSCAPE collection, first published in ${book.publicationYear}.</div>
+      <div style="font:400 15px/1.7 InterV;opacity:.82">${escapeHtml(book.author)} writes with rare warmth and precision. A ${book.pages}-page edition from the Shamim&rsquo;s BookScape collection, first published in ${book.publicationYear}.</div>
     </div>
-    <div style="position:absolute;left:52px;bottom:52px;font:700 22px Playfair">BOOKSCAPE</div>
-    <div style="position:absolute;left:52px;bottom:34px;font:500 10px InterV;letter-spacing:3px;opacity:.7">EXPERIENCE THE WORLD OF BOOKS</div>
+    <div style="position:absolute;left:52px;bottom:52px;font:italic 700 22px Playfair">Shamim&rsquo;s BookScape</div>
+    <div style="position:absolute;left:52px;bottom:34px;font:500 9px InterV;letter-spacing:1.5px;opacity:.7">EXPERIENCE THE WORLD OF BOOKS</div>
     <div style="position:absolute;right:52px;bottom:40px;background:#fff;padding:8px 10px 6px">
       <svg width="120" height="54">${barcode}</svg>
       <div style="font:600 10px InterV;color:#111;text-align:center;letter-spacing:2px">$${book.price.toFixed(2)}</div>

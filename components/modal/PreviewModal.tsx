@@ -89,7 +89,7 @@ const spreadsFor = (book: Book) => {
           <div className="mt-6 font-display text-[26px] leading-tight font-semibold text-balance sm:text-[32px]">{book.title}</div>
           <div className="mx-auto my-6 h-px w-12 bg-bronze" />
           <div className="text-[13px] tracking-[0.2em] text-charcoal/70 uppercase">{book.author}</div>
-          <div className="mt-auto text-[10px] tracking-[0.4em] text-charcoal/40">BOOKSCAPE EDITIONS · {book.publicationYear}</div>
+          <div className="mt-auto text-[10px] tracking-[0.4em] text-charcoal/40">SHAMIM’S BOOKSCAPE · {book.publicationYear}</div>
         </div>
       ),
     },
@@ -139,7 +139,7 @@ const spreadsFor = (book: Book) => {
           </div>
           <div className="mt-2 text-[13px] font-semibold tabular-nums">{formatPrice(book.price)}</div>
           <p className="mt-4 max-w-[220px] text-[11px] leading-relaxed text-charcoal/50">
-            Sample edition for display only. BOOKSCAPE is a virtual exhibition; no purchases take place.
+            Sample edition for display only. Shamim’s BookScape is a virtual exhibition; no purchases take place.
           </p>
         </div>
       ),

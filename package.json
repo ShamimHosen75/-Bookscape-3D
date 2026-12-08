@@ -1,9 +1,9 @@
 {
-  "name": "bookscape-3d",
+  "name": "shamims-bookscape",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "BOOKSCAPE: an immersive 3D interactive digital library. Experience the World of Books.",
+  "description": "Shamim's BookScape: an immersive 3D interactive digital library. Experience the World of Books.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -1,8 +1,8 @@
-# BOOKSCAPE
+# Shamim's BookScape
 
 **Experience the World of Books.**
 
-BOOKSCAPE is an immersive, frontend-only 3D digital library built with **Next.js (App Router) + Three.js**. Visitors stand in a bright architectural reading room, browse a horizontal wall of book covers, pull books off a long floating shelf, and turn to explore a large library-shaped bookcase, all with real Three.js geometry.
+Shamim's BookScape is an immersive, frontend-only 3D digital library built with **Next.js (App Router) + Three.js**. Visitors stand in a bright architectural reading room, browse a horizontal wall of book covers, pull books off a long floating shelf, and turn to explore a large library-shaped bookcase, all with real Three.js geometry.
 
 No backend, database, authentication, API or payments: every book lives in local TypeScript data and every image is a local asset.
 
