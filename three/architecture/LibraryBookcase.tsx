@@ -23,9 +23,9 @@ import { damp } from "@/utils/math";
 import { fillerSubset, getLibraryLayout, type DecorItem } from "./libraryLayout";
 import { Decor } from "./Decor";
 
-const STRUCTURE_COLOR = "#F7F7F5";
-const BACK_COLOR = "#EDE9E1";
-const FEATURE_BACK_COLOR = "#D8D0C4";
+const STRUCTURE_COLOR = "#3B2A1E";
+const BACK_COLOR = "#2A1E16";
+const FEATURE_BACK_COLOR = "#35261B";
 
 export const cellStripIndex = (cell: LibraryCell) => 1 + cell.column * LIBRARY.rows + cell.row;
 
@@ -36,11 +36,11 @@ const createSectionLabel = (title: string, subtitle: string) => {
   const ctx = canvas.getContext("2d")!;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#2A2622";
+  ctx.fillStyle = "#F1E6D3";
   ctx.font = "600 64px 'Inter Variable', Inter, Arial, sans-serif";
   ctx.letterSpacing = "22px";
   ctx.fillText(title.toUpperCase(), 512, 62);
-  ctx.fillStyle = "#8A7C6A";
+  ctx.fillStyle = "#C9A57A";
   ctx.font = "italic 400 34px 'Playfair Display', Georgia, serif";
   ctx.letterSpacing = "1px";
   ctx.fillText(subtitle, 512, 126);
@@ -240,8 +240,8 @@ export const LibraryBookcase = () => {
       structure: new THREE.MeshStandardMaterial({ color: STRUCTURE_COLOR, roughness: 0.45 }),
       back: new THREE.MeshStandardMaterial({ color: BACK_COLOR, roughness: 0.9 }),
       featureBack: new THREE.MeshStandardMaterial({ color: FEATURE_BACK_COLOR, roughness: 0.85 }),
-      door: new THREE.MeshStandardMaterial({ color: "#F0EEE8", roughness: 0.38 }),
-      groove: new THREE.MeshStandardMaterial({ color: "#C9C2B6", roughness: 0.8 }),
+      door: new THREE.MeshStandardMaterial({ color: "#33241A", roughness: 0.5 }),
+      groove: new THREE.MeshStandardMaterial({ color: "#1E150F", roughness: 0.8 }),
       bronze: new THREE.MeshStandardMaterial({ color: "#B68A58", roughness: 0.3, metalness: 0.9 }),
     }),
     [],

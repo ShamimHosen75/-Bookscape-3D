@@ -112,7 +112,7 @@ export const Experience = () => {
       }}
       onCreated={({ gl, scene }) => {
         setMaxAnisotropy(gl.capabilities.getMaxAnisotropy());
-        scene.background = new THREE.Color("#F2F0EC");
+        scene.background = new THREE.Color("#1C2230");
       }}
     >
       <Suspense fallback={null}>

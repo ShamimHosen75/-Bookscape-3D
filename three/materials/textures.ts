@@ -216,3 +216,41 @@ export const getSkyTexture = memo(() =>
     }
   }),
 );
+
+/** Dusk garden seen through the reading-room window: a cool evening sky over dark foliage. */
+export const getDuskTexture = memo(() =>
+  canvasTexture(512, 512, (ctx) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, 512);
+    sky.addColorStop(0, "#2C3A55");
+    sky.addColorStop(0.45, "#55688A");
+    sky.addColorStop(0.7, "#8E8FA0");
+    sky.addColorStop(1, "#C79F86");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 512, 512);
+    let seed = 7;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    // Layers of foliage, darker and denser towards the bottom.
+    const layers: [string, number, number, number][] = [
+      ["rgba(52,70,66,0.85)", 150, 230, 70],
+      ["rgba(36,52,46,0.92)", 230, 330, 60],
+      ["rgba(24,36,31,0.96)", 320, 520, 70],
+    ];
+    layers.forEach(([color, top, bottom, count]) => {
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i += 1) {
+        const x = rand() * 512;
+        const y = top + rand() * (bottom - top);
+        ctx.beginPath();
+        ctx.arc(x, y, 18 + rand() * 46, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillRect(0, bottom - 10, 512, 512);
+    });
+    // A few warm windows of a neighbouring house glowing through the trees.
+    ctx.fillStyle = "rgba(255,196,120,0.55)";
+    [[380, 300], [404, 300], [380, 326]].forEach(([x, y]) => ctx.fillRect(x, y, 16, 20));
+  }),
+);

@@ -45,7 +45,7 @@ export const Header = () => {
   const now = useClock();
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 px-4 pt-4 sm:px-8 sm:pt-6 lg:px-12">
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-[linear-gradient(180deg,rgba(246,241,233,0.94)_0%,rgba(246,241,233,0.7)_55%,rgba(246,241,233,0)_100%)] px-4 pt-4 pb-8 sm:px-8 sm:pt-6 sm:pb-10 lg:px-12">
       <div className="flex items-center justify-between gap-3">
         <div className="pointer-events-auto flex min-w-0 items-center gap-5">
           <div className="hidden sm:block">

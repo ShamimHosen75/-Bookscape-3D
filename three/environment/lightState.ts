@@ -6,10 +6,13 @@ import * as THREE from "three";
  * animating dozens of strips never triggers a re-render.
  */
 
-export const STRIP_COUNT = 27;
+export const STRIP_COUNT = 33;
 export const FLOATING_STRIP = 0;
 export const PLINTH_STRIP = 25;
 export const CROWN_STRIP = 26;
+/** Six strips under the shelves of the walnut bookcase beside the book wall. */
+export const NOOK_STRIP_START = 27;
+export const NOOK_STRIP_COUNT = 6;
 
 export const lightState = {
   /** 0..1 brightness of each LED strip (animated individually for the power-on sweep). */
@@ -37,9 +40,11 @@ export const stripColor = (index: number, target: THREE.Color, phase = index * 0
 
 export const stripLevel = (index: number) => lightState.levels[index] ?? 0;
 
-/** Order the strips switch on: floating shelf first, then a sweep across the library. */
+/** Order the strips switch on: floating shelf, the nook bookcase top-down, then a sweep across the library. */
 export const powerOnOrder = (): number[] => {
-  const order = [FLOATING_STRIP, PLINTH_STRIP];
+  const order = [FLOATING_STRIP];
+  for (let i = 0; i < NOOK_STRIP_COUNT; i += 1) order.push(NOOK_STRIP_START + NOOK_STRIP_COUNT - 1 - i);
+  order.push(PLINTH_STRIP);
   for (let i = 1; i < PLINTH_STRIP; i += 1) order.push(i);
   order.push(CROWN_STRIP);
   return order;

@@ -28,6 +28,19 @@ export const FLOATING_SHELF = {
   z: BACK_WALL_Z + 0.16,
 };
 
+/** Evening reading nook around the book wall: walnut bookcase (left) and dusk window (right). */
+export const NOOK = {
+  bookcaseRight: -3.05,
+  windowLeft: 3.05,
+  depth: 0.36,
+  columns: 3,
+  shelves: 6,
+  plinth: 0.14,
+  board: 0.04,
+  upright: 0.045,
+  rowHeight: 0.66,
+};
+
 export const GALLERY = {
   y: 2.42,
   z: BACK_WALL_Z + 0.2,

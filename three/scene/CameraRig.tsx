@@ -64,7 +64,7 @@ export const CameraRig = () => {
 
     if (mode === "wall") {
       const fitHeight = compact ? 3.6 : 4.75;
-      const fitWidth = compact ? 3.3 : 6.6;
+      const fitWidth = compact ? 3.3 : 7.8;
       const distance = Math.max(fitHeight / 2 / tanHalf, fitWidth / 2 / (tanHalf * aspect));
       const z = Math.min(BACK_WALL_Z + distance, ROOM.maxZ - 0.25);
       desiredTarget.set(0, WALL_TARGET_Y, BACK_WALL_Z);

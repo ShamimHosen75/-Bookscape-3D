@@ -31,8 +31,8 @@ export const BookDetails = () => {
     >
       <div
         key={`${book.id}-${mode}`}
-        className={`pointer-events-auto animate-panel-in max-md:glass max-md:rounded-2xl max-md:p-4 max-md:shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)] ${
-          mode === "shelf" ? "md:bg-white/92 md:backdrop-blur-md md:rounded-2xl md:border md:border-charcoal/10 md:p-6 md:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)]" : ""
+        className={`pointer-events-auto animate-panel-in max-md:glass max-md:bg-[#FBF8F2]/90 max-md:rounded-2xl max-md:p-4 max-md:shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)] ${
+          "md:bg-[#FBF8F2]/92 md:backdrop-blur-md md:rounded-2xl md:border md:border-charcoal/10 md:p-6 md:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.55)]"
         }`}
       >
         <div className="flex gap-4 md:block">

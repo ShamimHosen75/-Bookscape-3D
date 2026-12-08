@@ -4,13 +4,14 @@ import { useEffect, useMemo } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { getFloorTexture, getSkyTexture } from "@/three/materials/textures";
-import { ROOM } from "@/three/scene/layout";
+import { getDuskTexture, getFloorTexture } from "@/three/materials/textures";
+import { NOOK, ROOM } from "@/three/scene/layout";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { CROWN_STRIP } from "./lightState";
 import { LedStrip } from "./LedStrip";
+import { ReadingNook } from "./ReadingNook";
 
-const WALL_COLOR = "#F4F2EE";
+const WALL_COLOR = "#E4D9C8";
 const TRIM_COLOR = "#FFFFFF";
 const FRAME_COLOR = "#2A2724";
 
@@ -29,7 +30,7 @@ const SceneEnvironment = () => {
     const pmrem = new THREE.PMREMGenerator(gl);
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = environment;
-    scene.environmentIntensity = 0.38;
+    scene.environmentIntensity = 0.26;
     return () => {
       scene.environment = null;
       environment.dispose();
@@ -122,7 +123,7 @@ export const Room = () => {
   const floorTexture = useMemo(() => getFloorTexture(), []);
   const wallMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: WALL_COLOR, roughness: 0.92 }), []);
   const ceilingMaterial = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#FAF9F6", emissive: "#F4F1EC", emissiveIntensity: 0.55, roughness: 0.95 }),
+    () => new THREE.MeshStandardMaterial({ color: "#EFE7DA", emissive: "#E8DDCB", emissiveIntensity: 0.16, roughness: 0.95 }),
     [],
   );
   const trimMaterial = useMemo(() => new THREE.MeshStandardMaterial({ color: TRIM_COLOR, roughness: 0.6 }), []);
@@ -130,13 +131,14 @@ export const Room = () => {
     () =>
       new THREE.MeshStandardMaterial({
         map: floorTexture,
-        roughness: 0.48,
+        color: "#C29F7C",
+        roughness: 0.42,
         metalness: 0.02,
         envMapIntensity: 0.6,
       }),
     [floorTexture],
   );
-  const skyMaterial = useMemo(() => new THREE.MeshBasicMaterial({ map: getSkyTexture(), toneMapped: false }), []);
+  const skyMaterial = useMemo(() => new THREE.MeshBasicMaterial({ map: getDuskTexture(), toneMapped: false }), []);
   const downlightMaterial = useMemo(
     () => new THREE.MeshBasicMaterial({ color: "#FFF4E2", toneMapped: false }),
     [],
@@ -152,13 +154,13 @@ export const Room = () => {
     <group>
       <SceneEnvironment />
 
-      {/* Daylight */}
-      <hemisphereLight args={["#ffffff", "#d9c7ad", 0.62]} />
-      <ambientLight intensity={0.12} color="#fff8ef" />
+      {/* Evening: cool dusk from outside, warm lamplight inside */}
+      <hemisphereLight args={["#B9C3D8", "#5E4636", 0.5]} />
+      <ambientLight intensity={0.1} color="#ffe9cf" />
       <directionalLight
         position={[-14, 7.5, 3.2]}
-        intensity={2.6}
-        color="#fff3e0"
+        intensity={0.55}
+        color="#A9BCE0"
         castShadow={quality !== "low"}
         shadow-mapSize={[shadowSize, shadowSize]}
         shadow-bias={-0.0004}
@@ -172,7 +174,10 @@ export const Room = () => {
         shadow-camera-far={34}
       />
       {/* Soft fill from the front of the room */}
-      <directionalLight position={[2, 4, 9]} intensity={0.55} color="#f6f1ea" />
+      <directionalLight position={[2, 4, 9]} intensity={0.5} color="#FFD7AE" />
+      {/* Warm room glow from the ceiling downlights */}
+      <pointLight position={[-1.2, ROOM.height - 0.4, 0.6]} intensity={2.4} distance={8} decay={1.6} color="#FFC98F" />
+      <pointLight position={[1.6, ROOM.height - 0.4, 0.6]} intensity={2.4} distance={8} decay={1.6} color="#FFC98F" />
 
       {/* Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[centerX, 0, centerZ]} material={floorMaterial} receiveShadow>
@@ -196,10 +201,11 @@ export const Room = () => {
         )),
       )}
 
-      {/* Back wall */}
-      <mesh position={[centerX, ROOM.height / 2, ROOM.minZ]} material={wallMaterial} receiveShadow>
-        <planeGeometry args={[width, ROOM.height]} />
+      {/* Back wall (the window takes the right-hand bay) */}
+      <mesh position={[(ROOM.minX + NOOK.windowLeft) / 2, ROOM.height / 2, ROOM.minZ]} material={wallMaterial} receiveShadow>
+        <planeGeometry args={[NOOK.windowLeft - ROOM.minX, ROOM.height]} />
       </mesh>
+      <ReadingNook wallMaterial={wallMaterial} />
       {/* Right wall (behind the architectural library) */}
       <mesh position={[ROOM.maxX, ROOM.height / 2, centerZ]} rotation={[0, -Math.PI / 2, 0]} material={wallMaterial} receiveShadow>
         <planeGeometry args={[depth, ROOM.height]} />
@@ -211,8 +217,8 @@ export const Room = () => {
       <LeftWallWithWindows material={wallMaterial} />
 
       {/* Skirting */}
-      <mesh position={[centerX, 0.04, ROOM.minZ + 0.008]} material={trimMaterial}>
-        <boxGeometry args={[width, 0.08, 0.016]} />
+      <mesh position={[(NOOK.bookcaseRight + NOOK.windowLeft) / 2, 0.04, ROOM.minZ + 0.008]} material={trimMaterial}>
+        <boxGeometry args={[NOOK.windowLeft - NOOK.bookcaseRight, 0.08, 0.016]} />
       </mesh>
 
       {/* Daylight backdrop outside the windows */}
@@ -227,8 +233,8 @@ export const Room = () => {
         position={[centerX, ROOM.height - 0.33, ROOM.minZ + 1.2]}
         glow={[
           {
-            position: [centerX, ROOM.height - 0.62, ROOM.minZ + 0.004],
-            size: [width - 0.2, 0.9],
+            position: [(NOOK.bookcaseRight + NOOK.windowLeft) / 2, ROOM.height - 0.62, ROOM.minZ + 0.004],
+            size: [NOOK.windowLeft - NOOK.bookcaseRight, 0.9],
             strength: 0.32,
           },
         ]}
