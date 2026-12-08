@@ -1,0 +1,180 @@
+import type { Category, CategoryId } from "../types/book";
+
+/**
+ * Static library sections. Every palette is [background, mid-tone, accent, ink]
+ * and is used both by the cover generator script and by the 3D scene.
+ */
+export const categories: Category[] = [
+  {
+    id: "fiction",
+    name: "Fiction",
+    shortName: "Fiction",
+    tagline: "Stories that stay with you",
+    coverStyle: "horizon",
+    palettes: [
+      ["#F1E3CF", "#E39A5B", "#B4492F", "#2B1D16"],
+      ["#DCE6E4", "#6E9C9B", "#24484F", "#12222A"],
+      ["#F4D9C6", "#D66F5B", "#7A2E3A", "#2A1418"],
+      ["#E8E1C9", "#A9A26A", "#4D5A2F", "#1F2414"],
+      ["#1F2A3A", "#E2A458", "#F4E6CF", "#F7F2EA"],
+    ],
+  },
+  {
+    id: "non-fiction",
+    name: "Non-Fiction",
+    shortName: "Non-Fiction",
+    tagline: "The world, examined",
+    coverStyle: "grid",
+    palettes: [
+      ["#F2F0EA", "#1F1F1F", "#E0482F", "#1F1F1F"],
+      ["#E9E4DA", "#24364F", "#E8B341", "#1B2230"],
+      ["#1C1C1C", "#F2F0EA", "#5FA38C", "#F7F7F5"],
+      ["#F4E7D3", "#3E5C4A", "#C96F3B", "#1F2B22"],
+      ["#DCE3EA", "#2F3D56", "#D8574A", "#141B26"],
+    ],
+  },
+  {
+    id: "science-fiction",
+    name: "Science Fiction",
+    shortName: "Sci-Fi",
+    tagline: "Futures worth imagining",
+    coverStyle: "orbit",
+    palettes: [
+      ["#0B1026", "#3A3FA8", "#9C8CFF", "#E9E6FF"],
+      ["#06161B", "#0F6B74", "#5FF2E0", "#DFFBF7"],
+      ["#160A1F", "#8B2D7A", "#FF7AC8", "#FCE8F6"],
+      ["#101418", "#3B4A57", "#F2A93B", "#F3EFE6"],
+      ["#0A0F1F", "#1D4E89", "#7FD1FF", "#EAF6FF"],
+    ],
+  },
+  {
+    id: "fantasy",
+    name: "Fantasy",
+    shortName: "Fantasy",
+    tagline: "Realms beyond the map",
+    coverStyle: "crest",
+    palettes: [
+      ["#2A0F12", "#8C2A22", "#E6B25C", "#F6E7C8"],
+      ["#0F2420", "#2E6B57", "#D7C178", "#EFE9D2"],
+      ["#14173A", "#3B3E8F", "#C9B6FF", "#EDE8FF"],
+      ["#2B2117", "#6B4A2B", "#E9A94E", "#F5E9D3"],
+      ["#1D0F2B", "#5A2A6E", "#F0C36B", "#F6EBDD"],
+    ],
+  },
+  {
+    id: "mystery",
+    name: "Mystery",
+    shortName: "Mystery",
+    tagline: "Every page a clue",
+    coverStyle: "noir",
+    palettes: [
+      ["#141414", "#3A3A3A", "#D8B04A", "#EDEDED"],
+      ["#0E1A22", "#2D4756", "#E2533F", "#E8EEF1"],
+      ["#1B1220", "#4A2F55", "#C9A06A", "#F1E9EF"],
+      ["#121A14", "#36503F", "#E8D9A8", "#EDEFEA"],
+      ["#201410", "#5A3426", "#F0A35B", "#F5ECE6"],
+    ],
+  },
+  {
+    id: "romance",
+    name: "Romance",
+    shortName: "Romance",
+    tagline: "Hearts in full bloom",
+    coverStyle: "bloom",
+    palettes: [
+      ["#F8DCDC", "#E98C9A", "#B8395A", "#3A1622"],
+      ["#FBE7D6", "#F2A07B", "#C8553D", "#3B1E16"],
+      ["#E7E3F6", "#A99BDB", "#5B4AA6", "#221B3A"],
+      ["#DDEFE6", "#86C2A3", "#2F7A5C", "#13291F"],
+      ["#F6E4EC", "#D98CB3", "#8E2F62", "#2E1020"],
+    ],
+  },
+  {
+    id: "history",
+    name: "History",
+    shortName: "History",
+    tagline: "Echoes of what came before",
+    coverStyle: "arch",
+    palettes: [
+      ["#E9DCC2", "#B48A58", "#6B3E22", "#2A1C12"],
+      ["#D9D3C3", "#7A8A7A", "#3B4A3E", "#1B2219"],
+      ["#E5D6CE", "#B3695A", "#5E2A24", "#2A1411"],
+      ["#D7DCE0", "#7C8FA3", "#2E415A", "#151D28"],
+      ["#EFE3C8", "#C7A24E", "#5C4A1E", "#2A2210"],
+    ],
+  },
+  {
+    id: "biography",
+    name: "Biography",
+    shortName: "Biography",
+    tagline: "Lives worth knowing",
+    coverStyle: "portrait",
+    palettes: [
+      ["#EFEAE2", "#C9B8A3", "#202020", "#202020"],
+      ["#1F2328", "#B68A58", "#EDE6DA", "#F2EEE7"],
+      ["#DDE6EE", "#7E9BB5", "#1E3550", "#14202E"],
+      ["#F2E2D2", "#D79C6E", "#6A2F1D", "#2A140C"],
+      ["#E6E9E1", "#9AAD8C", "#33452A", "#182212"],
+    ],
+  },
+  {
+    id: "business",
+    name: "Business",
+    shortName: "Business",
+    tagline: "Ideas that build things",
+    coverStyle: "bars",
+    palettes: [
+      ["#F4F2EC", "#1E2A44", "#F2B134", "#1E2A44"],
+      ["#0F2A2E", "#1F7A6D", "#F4D35E", "#F1F5F2"],
+      ["#F0ECE4", "#B03A2E", "#202020", "#202020"],
+      ["#1B1B1F", "#4E5BD4", "#F2F2F2", "#F2F2F2"],
+      ["#E8EEF0", "#28536B", "#E07A5F", "#13283A"],
+    ],
+  },
+  {
+    id: "technology",
+    name: "Technology",
+    shortName: "Tech",
+    tagline: "How the future gets made",
+    coverStyle: "circuit",
+    palettes: [
+      ["#0D1117", "#22313F", "#43E0A3", "#E8F5EF"],
+      ["#F3F4F6", "#1F2937", "#3B82F6", "#111827"],
+      ["#111111", "#2A2A2A", "#FF6B3D", "#F5F5F5"],
+      ["#EAF0F7", "#5A7BA6", "#16324F", "#0E1B2A"],
+      ["#14101F", "#3C2E6B", "#B79CFF", "#EEE9FF"],
+    ],
+  },
+  {
+    id: "self-development",
+    name: "Self-Development",
+    shortName: "Self-Dev",
+    tagline: "Grow a little every day",
+    coverStyle: "calm",
+    palettes: [
+      ["#F3EDE3", "#D9C6A5", "#B68A58", "#2B2620"],
+      ["#E5EEE9", "#A8C5B5", "#4E7D66", "#1E2E26"],
+      ["#F6E9E1", "#EBB79E", "#C2654A", "#2C1A14"],
+      ["#E8EAF3", "#B4BBDA", "#4F5B9A", "#1C2038"],
+      ["#F7F1DE", "#EBD58A", "#B58B1E", "#2C2510"],
+    ],
+  },
+  {
+    id: "children",
+    name: "Children",
+    shortName: "Children",
+    tagline: "Little readers, big worlds",
+    coverStyle: "playful",
+    palettes: [
+      ["#FFE9A8", "#FF8A5B", "#2E86DE", "#1D2B4F"],
+      ["#CDEBF7", "#5AB1E0", "#FF6F61", "#17324A"],
+      ["#DDF2D3", "#7CC46B", "#F4A62A", "#1F3A1A"],
+      ["#FBD9E4", "#F27BA3", "#6C5CE7", "#2D1B3D"],
+      ["#E3DDFB", "#8E7CF0", "#FFC93C", "#221A4A"],
+    ],
+  },
+];
+
+export const categoryById = Object.fromEntries(
+  categories.map((category) => [category.id, category]),
+) as Record<CategoryId, Category>;
