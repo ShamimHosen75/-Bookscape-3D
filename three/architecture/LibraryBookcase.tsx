@@ -142,7 +142,7 @@ const CategoryFocus = ({ cell }: { cell: LibraryCell }) => {
     material.opacity = damp(material.opacity, active ? 0.55 : 0, 4, delta);
   });
   return (
-    <mesh position={[cell.x, cell.floorY + cell.height / 2, -LIBRARY.depth / 2 + 0.025]} material={material}>
+    <mesh position={[cell.x, cell.floorY + cell.height / 2, -LIBRARY.depth / 2 + 0.036]} material={material}>
       <planeGeometry args={[cell.width, cell.height]} />
     </mesh>
   );
@@ -354,7 +354,7 @@ export const LibraryBookcase = () => {
           phase={cell.column * 0.08 + cell.row * 0.03}
           glow={[
             {
-              position: [cell.x, cell.floorY + cell.height / 2, -LIBRARY.depth / 2 + 0.024],
+              position: [cell.x, cell.floorY + cell.height / 2, -LIBRARY.depth / 2 + 0.032],
               size: [cell.width, cell.height],
               strength: cell.prominent ? 0.85 : 0.75,
             },
@@ -370,7 +370,7 @@ export const LibraryBookcase = () => {
 
       {/* Section signage on the back panel */}
       {labels.map(({ cell, texture }) => (
-        <mesh key={cell.categoryId ?? undefined} position={[cell.x, cell.floorY + cell.height - 0.13, -LIBRARY.depth / 2 + 0.03]}>
+        <mesh key={cell.categoryId ?? undefined} position={[cell.x, cell.floorY + cell.height - 0.13, -LIBRARY.depth / 2 + 0.04]}>
           <planeGeometry args={[Math.min(0.92, cell.width * 0.78), Math.min(0.92, cell.width * 0.78) * 0.156]} />
           <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
         </mesh>

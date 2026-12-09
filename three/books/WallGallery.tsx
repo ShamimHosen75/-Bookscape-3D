@@ -144,10 +144,13 @@ const GalleryItem = ({ book, offset, spacing, windowSize }: ItemProps) => {
     event.stopPropagation();
     if (!selected) useLibraryStore.getState().selectBook(book.id, "gallery");
   };
+  /** Double-click any book on the wall to open it in the reader. */
   const onDoubleClick = (event: ThreeEvent<MouseEvent>) => {
-    if (!selected) return;
     event.stopPropagation();
-    useLibraryStore.getState().setPreviewOpen(true);
+    const store = useLibraryStore.getState();
+    if (store.selectedId !== book.id) store.selectBook(book.id, "gallery");
+    store.setHovered(null);
+    store.setPreviewOpen(true);
   };
 
   return (

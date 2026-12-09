@@ -113,6 +113,19 @@ export const ShelfBook = ({ book, target, source, interactive = true, onActivate
     else useLibraryStore.getState().selectBook(book.id, source, [world.x, world.y, world.z]);
   };
 
+  /** Double-click a spine to pull it out and open it in the reader. */
+  const handleDoubleClick = (event: ThreeEvent<MouseEvent>) => {
+    if (!interactive || target.hidden) return;
+    event.stopPropagation();
+    const store = useLibraryStore.getState();
+    if (store.selectedId !== book.id) {
+      const world = group.current!.getWorldPosition(tmp).clone();
+      store.selectBook(book.id, source, [world.x, world.y, world.z]);
+    }
+    store.setHovered(null);
+    store.setPreviewOpen(true);
+  };
+
   return (
     <group ref={group}>
       <mesh
@@ -123,6 +136,7 @@ export const ShelfBook = ({ book, target, source, interactive = true, onActivate
         onPointerMove={handleMove}
         onPointerOut={handleOut}
         onClick={handleClick}
+        onDoubleClick={handleDoubleClick}
       >
         <boxGeometry args={[depth, height, width]} />
       </mesh>

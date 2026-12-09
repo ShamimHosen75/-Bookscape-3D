@@ -163,7 +163,7 @@ const WalnutBookcase = () => {
           phase={0.2 + i * 0.05}
           glow={[
             {
-              position: [centerX, y - NOOK.rowHeight / 2, BACK_WALL_Z + 0.024],
+              position: [centerX, y - NOOK.rowHeight / 2, BACK_WALL_Z + 0.032],
               size: [width, NOOK.rowHeight],
               strength: 0.8,
             },

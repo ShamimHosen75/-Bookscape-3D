@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { categoryById } from "@/data/categories.ts";
 import { Rating } from "@/components/ui/Rating";
 import { useLibraryStore, useSelectedBook } from "@/store/useLibraryStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
 import type { Book, CategoryId } from "@/types/book";
 import { formatPrice } from "@/utils/format";
 
@@ -147,97 +148,282 @@ const spreadsFor = (book: Book) => {
   ];
 };
 
-/** Static "look inside" preview: an open book with page-turn transitions. */
+type Phase = "closed" | "open" | "closing";
+type Flip = { dir: 1 | -1; from: number; to: number };
+
+const OPEN_MS = 1100;
+const FLIP_MS = 760;
+const CLOSE_MS = 700;
+const EASE = "cubic-bezier(0.65,0,0.25,1)";
+
+/**
+ * The reader: a closed book appears, its cover swings open across the spine,
+ * and every page turn is a real leaf flipping over (front = this page,
+ * back = the next one). Closing reverses it.
+ */
 export const PreviewModal = () => {
   const open = useLibraryStore((state) => state.previewOpen);
   const setOpen = useLibraryStore((state) => state.setPreviewOpen);
+  const reducedMotion = useSettingsStore((state) => state.reducedMotion);
   const book = useSelectedBook();
   const [spread, setSpread] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
+  const [phase, setPhase] = useState<Phase>("closed");
+  const [coverGone, setCoverGone] = useState(false);
+  const [flip, setFlip] = useState<Flip | null>(null);
+  const [flipAngle, setFlipAngle] = useState(0);
+  const [wide, setWide] = useState(true);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const timers = useRef<number[]>([]);
   const spreads = spreadsFor(book);
 
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+
   useEffect(() => {
-    if (open) {
-      setSpread(0);
-      window.setTimeout(() => closeRef.current?.focus(), 50);
+    const query = window.matchMedia("(min-width: 640px)");
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  // Opening sequence: show the closed book, then swing the cover open.
+  useEffect(() => {
+    if (!open) return;
+    setSpread(0);
+    setFlip(null);
+    setPhase("closed");
+    setCoverGone(false);
+    window.setTimeout(() => closeRef.current?.focus(), 50);
+    const pending = timers.current;
+    let inner = 0;
+    const raf = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        setPhase("open");
+        // Fallback only: the cover normally leaves on its own transitionend.
+        pending.push(window.setTimeout(() => setCoverGone(true), reducedMotion ? 0 : OPEN_MS + 400));
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(inner);
+      pending.forEach(window.clearTimeout);
+      timers.current = [];
+    };
+  }, [open, book.id, reducedMotion]);
+
+  const close = () => {
+    if (phase === "closing") return;
+    if (reducedMotion) {
+      setOpen(false);
+      return;
     }
-  }, [open, book.id]);
+    setFlip(null);
+    setCoverGone(false);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setPhase("closing");
+        later(() => setOpen(false), CLOSE_MS + 400);
+      }),
+    );
+  };
+
+  const turn = (dir: 1 | -1) => {
+    if (flip || phase !== "open") return;
+    const to = spread + dir;
+    if (to < 0 || to >= spreads.length) return;
+    if (!wide || reducedMotion) {
+      setSpread(to);
+      return;
+    }
+    setFlip({ dir, from: spread, to });
+    setFlipAngle(0);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setFlipAngle(dir > 0 ? -180 : 180);
+        // Fallback only: the leaf normally settles on its own transitionend.
+        later(finishFlip, FLIP_MS + 400);
+      }),
+    );
+  };
+
+  const finishFlip = () => {
+    setFlip((active) => {
+      if (active) setSpread(active.to);
+      return null;
+    });
+    setFlipAngle(0);
+  };
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") turn(1);
       if (event.key === "ArrowLeft") turn(-1);
+      if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const turn = (dir: 1 | -1) => {
-    setDirection(dir);
-    setSpread((value) => Math.min(spreads.length - 1, Math.max(0, value + dir)));
-  };
-
   if (!open) return null;
+
   const current = spreads[spread];
+  // While a leaf flips forward the right page already shows the next spread; backward, the left one does.
+  const leftContent = flip && flip.dir < 0 ? spreads[flip.to].left : current.left;
+  const rightContent = flip && flip.dir > 0 ? spreads[flip.to].right : current.right;
+  const isOpen = phase === "open";
+  const coverAngle = isOpen ? -180 : 0;
+  const motion = reducedMotion ? "none" : undefined;
+  // A closed book sits centred: shift the spread left by a quarter so the cover is in the middle.
+  const shift = wide && !isOpen ? "-25%" : "0%";
+  const bookTransition = motion ?? `transform ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Preview of ${book.title}`}
-      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-[#1b1916]/55 p-3 backdrop-blur-md sm:p-8"
-      onClick={() => setOpen(false)}
+      aria-label={`Reading ${book.title}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#15120f]/70 p-3 backdrop-blur-md transition-opacity duration-500 sm:p-8 ${
+        phase === "closing" ? "opacity-0 delay-300" : "animate-fade-in"
+      }`}
+      onClick={close}
     >
-      <div className="relative w-full max-w-[980px] animate-rise-in" onClick={(event) => event.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between text-white">
+      <div className="relative w-full max-w-[980px]" onClick={(event) => event.stopPropagation()}>
+        <div
+          className={`mb-4 flex items-center justify-between text-white transition-all duration-700 ${
+            isOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+          }`}
+        >
           <div className="min-w-0">
-            <div className="eyebrow text-white/60">Preview</div>
-            <div className="truncate font-display text-[20px] sm:text-[24px]">{book.title}</div>
+            <div className="eyebrow text-[#C9A57A]">Now reading</div>
+            <div className="truncate font-display text-[20px] sm:text-[24px]">
+              {book.title} <span className="text-white/45 italic">· {book.author}</span>
+            </div>
           </div>
           <button
             ref={closeRef}
             type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close preview"
+            onClick={close}
+            aria-label="Close book"
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-white transition-colors hover:bg-white hover:text-charcoal focus-visible:outline-2 focus-visible:outline-bronze"
           >
             <X size={18} strokeWidth={1.6} />
           </button>
         </div>
 
-        <div className="relative [perspective:2200px]">
-          <div className="absolute -inset-2 rounded-lg bg-[#3a342d] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.8)]" style={{ backgroundColor: book.spineColor }} />
-          <div className="relative grid h-[min(64vh,560px)] grid-cols-1 sm:grid-cols-2">
-            <div className="hidden h-full min-h-0 sm:block">
-              <Page side="left">
-                <div key={`l-${spread}`} className="h-full animate-fade-in">
-                  {current.left}
-                </div>
-              </Page>
+        <div className="relative [perspective:2600px]">
+          <div
+            className="relative h-[min(66vh,580px)] [transform-style:preserve-3d]"
+            style={{
+              transform: `translateX(${shift}) rotateX(${isOpen ? 0 : 8}deg) scale(${isOpen ? 1 : 0.92})`,
+              transition: bookTransition,
+              animation: reducedMotion ? undefined : "rise-in 700ms var(--ease-premium) both",
+            }}
+          >
+            {/* Boards behind the pages, in the book's own colour */}
+            <div
+              className={`absolute -inset-2 rounded-lg shadow-[0_50px_100px_-30px_rgba(0,0,0,0.85)] transition-opacity duration-500 ${
+                isOpen ? "opacity-100" : "opacity-0"
+              }`}
+              style={{ backgroundColor: book.spineColor }}
+            />
+            <div className="relative grid h-full grid-cols-1 sm:grid-cols-2">
+              <div
+                className={`hidden h-full min-h-0 transition-opacity duration-300 sm:block ${isOpen ? "opacity-100 delay-200" : "opacity-0"}`}
+              >
+                <Page side="left">
+                  <div className="h-full">{leftContent}</div>
+                </Page>
+              </div>
+              <div className="h-full min-h-0">
+                <Page side="right">
+                  {wide ? (
+                    <div className="h-full">{rightContent}</div>
+                  ) : (
+                    <div
+                      key={`m-${spread}`}
+                      className="h-full"
+                      style={{ animation: reducedMotion ? undefined : "page-turn-in 700ms cubic-bezier(0.22,1,0.36,1) both", transformOrigin: "left center" }}
+                    >
+                      {spread === 0 ? current.left : current.right}
+                    </div>
+                  )}
+                </Page>
+              </div>
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-10 -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(0,0,0,0.2),transparent)] sm:block" />
             </div>
-            <div className="h-full min-h-0 [transform-style:preserve-3d]">
-              <Page side="right">
+
+            {/* The turning leaf */}
+            {flip ? (
+              <div
+                className={`absolute inset-y-0 w-1/2 [transform-style:preserve-3d] ${flip.dir > 0 ? "left-1/2 origin-left" : "left-0 origin-right"}`}
+                style={{ transform: `rotateY(${flipAngle}deg)`, transition: `transform ${FLIP_MS}ms ${EASE}`, zIndex: 5 }}
+                onTransitionEnd={(event) => {
+                  if (event.target === event.currentTarget && event.propertyName === "transform" && flipAngle !== 0) finishFlip();
+                }}
+              >
+                <div className="absolute inset-0 [backface-visibility:hidden]">
+                  <Page side={flip.dir > 0 ? "right" : "left"}>
+                    <div className="h-full">{flip.dir > 0 ? spreads[flip.from].right : spreads[flip.from].left}</div>
+                  </Page>
+                </div>
+                <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <Page side={flip.dir > 0 ? "left" : "right"}>
+                    <div className="h-full">{flip.dir > 0 ? spreads[flip.to].left : spreads[flip.to].right}</div>
+                  </Page>
+                </div>
+                {/* shading that peaks as the leaf stands upright */}
                 <div
-                  key={`r-${spread}`}
-                  className="h-full"
-                  style={{ animation: `${direction > 0 ? "page-turn-in" : "page-turn-back"} 800ms cubic-bezier(0.22,1,0.36,1) both`, transformOrigin: "left center" }}
-                >
-                  <div className="h-full sm:hidden">{spread === 0 ? current.left : current.right}</div>
-                  <div className="hidden h-full sm:block">{current.right}</div>
+                  className="pointer-events-none absolute inset-0 bg-black"
+                  style={{ opacity: flipAngle === 0 ? 0 : 0.12, transition: `opacity ${FLIP_MS / 2}ms ease-out` }}
+                />
+              </div>
+            ) : null}
+
+            {/* Front cover: closed at first, swings open across the spine */}
+            {!coverGone ? (
+              <div
+                className="absolute inset-y-0 left-0 w-full origin-left [transform-style:preserve-3d] sm:left-1/2 sm:w-1/2"
+                style={{ transform: `rotateY(${coverAngle}deg)`, transition: motion ?? `transform ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`, zIndex: 10 }}
+                onTransitionEnd={(event) => {
+                  if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+                  if (phase === "open") setCoverGone(true);
+                  if (phase === "closing") setOpen(false);
+                }}
+              >
+                <div className="absolute inset-0 overflow-hidden rounded-r-md bg-charcoal shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] [backface-visibility:hidden]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={book.coverImage} alt="" className="h-full w-full object-cover" />
+                  <div className="absolute inset-y-0 left-0 w-4 bg-[linear-gradient(90deg,rgba(0,0,0,0.45),transparent)]" />
                 </div>
-              </Page>
-            </div>
-            <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-8 -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(0,0,0,0.16),transparent)] sm:block" />
+                <div
+                  className="absolute inset-0 flex items-center justify-center rounded-l-md p-3 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                  style={{ backgroundColor: book.spineColor }}
+                >
+                  <div className="grid h-full w-full place-items-center rounded-[3px] bg-[#C9A57A] bg-[repeating-linear-gradient(45deg,rgba(32,32,32,0.07)_0,rgba(32,32,32,0.07)_1px,transparent_1px,transparent_7px)]">
+                    <div className="rounded-[3px] border border-charcoal/25 bg-[#F7F3EA] px-6 py-4 text-center shadow-sm">
+                      <div className="text-[9px] tracking-[0.35em] text-charcoal/55">EX LIBRIS</div>
+                      <div className="mt-1 font-display text-[20px] text-charcoal italic">Shamim&rsquo;s</div>
+                      <div className="text-[9px] tracking-[0.3em] text-charcoal/55">BOOKSCAPE</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-center gap-4 text-white">
+        <div
+          className={`mt-5 flex items-center justify-center gap-4 text-white transition-all duration-700 ${
+            isOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
+          }`}
+        >
           <button
             type="button"
             onClick={() => turn(-1)}
-            disabled={spread === 0}
+            disabled={spread === 0 || !!flip}
             aria-label="Previous page"
             className="grid h-10 w-10 place-items-center rounded-full border border-white/25 transition-all hover:bg-white hover:text-charcoal disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-white"
           >
@@ -245,18 +431,21 @@ export const PreviewModal = () => {
           </button>
           <div className="flex gap-1.5">
             {spreads.map((_, i) => (
-              <span key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i === spread ? "w-6 bg-white" : "w-1.5 bg-white/35"}`} />
+              <span key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i === (flip ? flip.to : spread) ? "w-6 bg-white" : "w-1.5 bg-white/35"}`} />
             ))}
           </div>
           <button
             type="button"
             onClick={() => turn(1)}
-            disabled={spread === spreads.length - 1}
+            disabled={spread === spreads.length - 1 || !!flip}
             aria-label="Next page"
             className="grid h-10 w-10 place-items-center rounded-full border border-white/25 transition-all hover:bg-white hover:text-charcoal disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-white"
           >
             <ChevronRight size={18} />
           </button>
+        </div>
+        <div className={`mt-3 hidden text-center text-[11px] tracking-[0.2em] sm:block text-white/40 uppercase transition-opacity duration-700 ${isOpen ? "opacity-100" : "opacity-0"}`}>
+          ← → to turn pages · Esc to close
         </div>
       </div>
     </div>

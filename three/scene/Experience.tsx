@@ -96,10 +96,13 @@ const SceneContents = () => {
 export const Experience = () => {
   const quality = useSettingsStore((state) => state.quality);
   const isCompact = useSettingsStore((state) => state.isCompact);
+  // The reader covers the room with a blurred backdrop: pause the 3D render so the book animates at full frame rate.
+  const readerOpen = useLibraryStore((state) => state.previewOpen);
 
   return (
     <Canvas
       className="!absolute inset-0"
+      frameloop={readerOpen ? "never" : "always"}
       dpr={DPR[quality]}
       shadows={quality === "low" ? false : { type: THREE.PCFShadowMap }}
       camera={{ fov: isCompact ? 50 : 42, near: 0.05, far: 60, position: [0, 1.9, 4] }}
