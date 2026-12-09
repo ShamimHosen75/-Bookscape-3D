@@ -30,7 +30,7 @@ const Preloader = () => {
     const finish = () => {
       if (finished) return;
       finished = true;
-      window.setTimeout(() => useLibraryStore.getState().setReady(), 350);
+      window.setTimeout(() => useLibraryStore.getState().setReady(), 150);
     };
     loadingManager.onProgress = (_url, loaded, total) => {
       store.setLoadProgress(total ? loaded / total : 1);
@@ -38,8 +38,8 @@ const Preloader = () => {
     loadingManager.onLoad = finish;
     loadingManager.onError = (url) => console.warn(`[Shamim's BookScape] failed to load ${url}`);
     preloadBookTextures(books);
-    // Safety net: never hold the visitor on the loading screen.
-    const timeout = window.setTimeout(finish, 12000);
+    // Never hold the visitor for long: any textures still loading stream in behind the reveal.
+    const timeout = window.setTimeout(finish, 3000);
     return () => window.clearTimeout(timeout);
   }, []);
   return null;

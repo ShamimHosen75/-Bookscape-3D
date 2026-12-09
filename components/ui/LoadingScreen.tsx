@@ -18,7 +18,7 @@ const SPINES: [number, string][] = [
 ];
 
 const WORD = "BOOKSCAPE";
-const MIN_DURATION = 4800;
+const MIN_DURATION = 1700;
 
 /**
  * Opening preloader for Shamim's BookScape.
@@ -45,13 +45,13 @@ export const LoadingScreen = () => {
     if (reduced || !root.current) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".pl-book", { y: 30, opacity: 0, rotateX: 40, duration: 1 })
-        .to(".pl-cover", { rotateY: -158, duration: 1.3, ease: "power2.inOut" }, "-=0.2")
-        .from(".pl-script", { opacity: 0, y: 12, filter: "blur(6px)", duration: 0.9 }, "-=0.9")
-        .from(".pl-letter", { opacity: 0, y: 18, rotateX: -70, stagger: 0.06, duration: 0.7 }, "-=0.6")
-        .from(".pl-rule", { scaleX: 0, duration: 0.8 }, "-=0.5")
-        .from(".pl-tagline", { opacity: 0, y: 8, duration: 0.7 }, "-=0.5")
-        .from(".pl-shelf", { opacity: 0, duration: 0.6 }, "-=0.6");
+      tl.from(".pl-book", { y: 24, opacity: 0, rotateX: 40, duration: 0.5 })
+        .to(".pl-cover", { rotateY: -158, duration: 0.75, ease: "power2.inOut" }, "-=0.15")
+        .from(".pl-script", { opacity: 0, y: 10, filter: "blur(6px)", duration: 0.45 }, "-=0.6")
+        .from(".pl-letter", { opacity: 0, y: 14, rotateX: -70, stagger: 0.03, duration: 0.4 }, "-=0.35")
+        .from(".pl-rule", { scaleX: 0, duration: 0.4 }, "-=0.3")
+        .from(".pl-tagline", { opacity: 0, y: 6, duration: 0.35 }, "-=0.3")
+        .from(".pl-shelf", { opacity: 0, duration: 0.3 }, "-=0.45");
     }, root);
     return () => ctx.revert();
   }, []);
@@ -67,15 +67,15 @@ export const LoadingScreen = () => {
       if (!root.current) return;
       ctx = gsap.context(() => {
         if (reduced) {
-          gsap.to(root.current, { opacity: 0, duration: 0.4, onComplete: () => setGone(true) });
+          gsap.to(root.current, { opacity: 0, duration: 0.3, onComplete: () => setGone(true) });
           return;
         }
         const tl = gsap.timeline({ onComplete: () => setGone(true) });
-        tl.to(".pl-cover", { rotateY: 0, duration: 0.7, ease: "power2.inOut" })
-          .to(".pl-content", { opacity: 0, y: -16, scale: 0.97, duration: 0.6, ease: "power2.in" }, "-=0.2")
-          .to(".pl-half-left", { rotateY: 92, duration: 1.25, ease: "power3.inOut" }, "-=0.1")
-          .to(".pl-half-right", { rotateY: -92, duration: 1.25, ease: "power3.inOut" }, "<")
-          .to(".pl-spine-glow", { opacity: 0, duration: 0.5 }, "<0.4");
+        tl.to(".pl-cover", { rotateY: 0, duration: 0.35, ease: "power2.inOut" })
+          .to(".pl-content", { opacity: 0, y: -12, scale: 0.97, duration: 0.35, ease: "power2.in" }, "-=0.15")
+          .to(".pl-half-left", { rotateY: 92, duration: 0.85, ease: "power3.inOut" }, "-=0.1")
+          .to(".pl-half-right", { rotateY: -92, duration: 0.85, ease: "power3.inOut" }, "<")
+          .to(".pl-spine-glow", { opacity: 0, duration: 0.3 }, "<0.25");
       }, root);
     }, wait);
     return () => {
@@ -127,7 +127,7 @@ export const LoadingScreen = () => {
                   <div
                     key={i}
                     className="absolute top-[4px] right-[4px] bottom-[4px] left-[2px] origin-left rounded-r-[2px] bg-[#F7F3EA] shadow-[inset_-10px_0_18px_-12px_rgba(0,0,0,0.25)] [backface-visibility:visible]"
-                    style={{ animation: `pl-page 2.6s cubic-bezier(0.45,0,0.2,1) ${1.6 + i * 0.32}s infinite both` }}
+                    style={{ animation: `pl-page 1.5s cubic-bezier(0.45,0,0.2,1) ${0.75 + i * 0.2}s infinite both` }}
                   />
                 ))
               : null}
@@ -188,13 +188,13 @@ export const LoadingScreen = () => {
               return (
                 <span
                   key={i}
-                  className="w-[9px] origin-bottom rounded-t-[1.5px] transition-all duration-700 ease-[var(--ease-premium)]"
+                  className="w-[9px] origin-bottom rounded-t-[1.5px] transition-all duration-500 ease-[var(--ease-premium)]"
                   style={{
                     height: `${height}%`,
                     background: color,
                     transform: up ? "rotate(0deg) scaleY(1)" : "rotate(-8deg) scaleY(0.22)",
                     opacity: up ? 1 : 0.28,
-                    transitionDelay: `${i * 40}ms`,
+                    transitionDelay: `${i * 25}ms`,
                   }}
                 />
               );
